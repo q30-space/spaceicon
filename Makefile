@@ -19,6 +19,13 @@ VERSION     ?= dev
 COMMIT      ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DATE        ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
+# CGO_ENABLED=0 forces Go's pure-Go DNS resolver, producing a fully static
+# binary with no libc dependency. This is required on NixOS (which has no
+# /lib64/ld-linux-x86-64.so.2 at the standard FHS path) and makes the binary
+# portable across Linux distributions.
+CGO_ENABLED ?= 0
+export CGO_ENABLED
+
 LDFLAGS = -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X main.date=$(DATE)
 
 .PHONY: build install clean check-license
