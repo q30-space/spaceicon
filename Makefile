@@ -15,7 +15,10 @@
 
 BIN_DIR     ?= bin
 INSTALL_DIR ?= $(HOME)/.local/bin
-VERSION     ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
+# Sanitise git output to a safe charset. A crafted tag in an untrusted repo
+# (git allows shell metacharacters like $() in ref names) would otherwise
+# inject commands via the double-quoted ldflags string in the build recipe.
+VERSION     ?= $(shell git describe --tags --always --dirty 2>/dev/null | tr -cd 'A-Za-z0-9._-' | grep . || echo dev)
 COMMIT      ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
 DATE        ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
